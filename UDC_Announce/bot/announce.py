@@ -34,15 +34,27 @@ class Announce:
             )
 
     @staticmethod
-    async def remind_task():
+    async def is_day_to_announce() -> bool:
+        now = datetime.datetime.now()
+        # 土日にはリマインドしない
+        if now.weekday() >= 5:
+            return False
+        # 祝日にはリマインドしない
+        if jpholiday.is_holiday(now.date()):
+            return False
+        # 年末年始の期間にはリマインドしない
+        if now.month == 12 and now.day >= 28:
+            return False
+        if now.month == 1 and now.day <= 3:
+            return False
+        return True
+
+    @classmethod
+    async def remind_task(cls):
         # 月～金の12:00に、今日から見て来週の予定が何もなければリマインドする
         board_member_channel = client.get_channel(BOARD_MEMBER_CHANNEL_ID)
         alert_channel = client.get_channel(ALERT_CHANNEL_ID)
-        now = datetime.datetime.now()
-        if jpholiday.is_holiday(now.date()):
-            # 祝日にはリマインドしない
-            return
-        if 0 <= now.weekday() <= 4:
+        if cls.is_day_to_announce():
             after_next_week_announcements = await UseMySQL.run_sql(
                 "SELECT id FROM announcements WHERE date >= CURDATE() + INTERVAL (8 - DAYOFWEEK(CURDATE())) DAY AND is_announced = 0"
             )
