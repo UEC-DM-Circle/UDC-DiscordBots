@@ -54,7 +54,7 @@ class Announce:
         # 月～金の12:00に、今日から見て来週の予定が何もなければリマインドする
         board_member_channel = client.get_channel(BOARD_MEMBER_CHANNEL_ID)
         alert_channel = client.get_channel(ALERT_CHANNEL_ID)
-        if cls.is_day_to_announce():
+        if await cls.is_day_to_announce():
             after_next_week_announcements = await UseMySQL.run_sql(
                 "SELECT id FROM announcements WHERE date >= CURDATE() + INTERVAL (8 - DAYOFWEEK(CURDATE())) DAY AND is_announced = 0"
             )
